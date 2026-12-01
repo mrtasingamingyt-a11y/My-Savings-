@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1220" />
+  <meta name="description" content="Track your savings goals and deposits with My Savings." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>My Savings</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1220; --panel: #111c2e; --panel2: #17243a;
+      --border: #26364e; --text: #edf4ff; --muted: #91a2bb;
+      --green: #35d39a; --green2: #153d35; --red: #ff7185;
+      --blue: #78a9ff; --shadow: 0 18px 45px rgba(0,0,0,.22);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; background:
+      radial-gradient(ellipse at 15% 0%, rgba(37,120,103,.16), transparent 34%),
+      radial-gradient(ellipse at 100% 10%, rgba(69,106,181,.13), transparent 32%), var(--bg);
+      color: var(--text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+    }
+    .wrap { width: min(1100px, calc(100% - 32px)); margin: 0 auto; padding: 34px 0 54px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:28px; }
+    .brand { display:flex; align-items:center; gap:13px; }
+    .logo { width:46px; height:46px; border-radius:15px; display:grid; place-items:center; background:linear-gradient(135deg,#31d69a,#168b71); color:#06251c; font-size:23px; font-weight:900; box-shadow:0 8px 25px #1ab98730; }
+    h1 { font-size: clamp(24px,4vw,31px); margin:0; letter-spacing:-.8px; }
+    .sub { color:var(--muted); font-size:13px; margin-top:4px; }
+    .local-tag { border:1px solid var(--border); color:#b8c7dc; background:#111c2eaa; padding:9px 12px; border-radius:999px; font-size:12px; white-space:nowrap; }
+    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:15px; }
+    .card { background:linear-gradient(155deg,rgba(22,36,58,.96),rgba(15,26,43,.96)); border:1px solid var(--border); border-radius:20px; padding:20px; box-shadow:var(--shadow); }
+    .stat-label { color:var(--muted); font-size:13px; display:flex; align-items:center; gap:8px; }
+    .stat-value { font-size:clamp(25px,4vw,34px); font-weight:750; letter-spacing:-1px; margin:12px 0 4px; overflow-wrap:anywhere; }
+    .stat-foot { color:var(--muted); font-size:12px; }
+    .green { color:var(--green); }
+    .layout { display:grid; grid-template-columns: .9fr 1.35fr; gap:16px; margin-top:16px; align-items:start; }
+    h2 { font-size:17px; margin:0 0 17px; letter-spacing:-.3px; }
+    label { display:block; color:#b8c7dc; font-size:12px; margin:13px 0 7px; }
+    input, textarea, select { width:100%; background:#0b1525; color:var(--text); border:1px solid #2b3d57; border-radius:11px; padding:12px 13px; font:inherit; outline:none; }
+    input:focus,textarea:focus,select:focus { border-color:var(--green); box-shadow:0 0 0 3px #35d39a18; }
+    textarea { resize:vertical; min-height:72px; }
+    .btn { border:0; border-radius:11px; padding:12px 15px; font-weight:700; cursor:pointer; font:inherit; transition:.18s; }
+    .btn:hover { transform:translateY(-1px); filter:brightness(1.08); }
+    .primary { background:var(--green); color:#06251c; width:100%; margin-top:17px; }
+    .secondary { background:#1b2a42; color:#dce8f8; border:1px solid var(--border); }
+    .danger { color:var(--red); background:#3a1d2a; border:1px solid #673044; }
+    .goal-row { display:flex; justify-content:space-between; gap:10px; color:var(--muted); font-size:12px; margin:16px 0 9px; }
+    .bar { height:10px; border-radius:20px; background:#26364e; overflow:hidden; }
+    .bar > div { height:100%; width:0; border-radius:20px; background:linear-gradient(90deg,#22b983,#65e6b6); transition:width .25s; }
+    .goal-edit { display:flex; gap:8px; margin-top:13px; }
+    .goal-edit input { min-width:0; }
+    .goal-edit button { white-space:nowrap; }
+    .history-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+    .history-head h2 { margin:0; }
+    .tools { display:flex; gap:8px; flex-wrap:wrap; }
+    .tools button { padding:8px 10px; font-size:12px; }
+    .filters { display:flex; gap:9px; margin-bottom:12px; }
+    .filters input { padding:9px 10px; font-size:12px; }
+    .entry { display:flex; align-items:center; gap:12px; padding:13px 0; border-top:1px solid #24344b; }
+    .entry-icon { flex:0 0 38px; width:38px; height:38px; display:grid; place-items:center; border-radius:12px; color:var(--green); background:var(--green2); font-size:18px; }
+    .entry-main { min-width:0; flex:1; }
+    .entry-title { font-size:14px; font-weight:650; overflow-wrap:anywhere; }
+    .entry-date { color:var(--muted); font-size:11px; margin-top:4px; }
+    .entry-right { text-align:right; }
+    .entry-amount { color:var(--green); font-weight:750; font-size:14px; white-space:nowrap; }
+    .actions { display:flex; justify-content:flex-end; gap:6px; margin-top:6px; }
+    .tiny { border:0; background:transparent; color:var(--muted); cursor:pointer; font-size:11px; padding:3px 4px; }
+    .tiny:hover { color:var(--text); }
+    .empty { text-align:center; padding:35px 12px; color:var(--muted); font-size:13px; }
+    .empty .emoji { font-size:30px; margin-bottom:9px; }
+    .note { color:var(--muted); font-size:11px; line-height:1.6; margin-top:13px; }
+    footer { color:#70819b; font-size:11px; text-align:center; margin-top:22px; }
+    @media (max-width:760px) {
+      .grid { grid-template-columns:1fr; }
+      .layout { grid-template-columns:1fr; }
+      .wrap { width:min(100% - 22px, 600px); padding-top:22px; }
+      header { align-items:flex-start; }
+      .local-tag { font-size:10px; padding:8px 9px; }
+      .card { padding:17px; }
+    }
+    @media (max-width:390px) { .history-head { align-items:flex-start; flex-direction:column; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">৳</div>
+        <div><h1>My Savings</h1><div class="sub">Small steps. Bigger goals.</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn secondary" id="installBtn" type="button" style="display:none;padding:9px 12px;font-size:12px">Install app</button><div class="local-tag">● Private · Saved on this device</div></div>
+    </header>
+
+    <section class="grid" aria-label="Savings summary">
+      <div class="card">
+        <div class="stat-label">💰 Total savings</div>
+        <div class="stat-value green" id="total">৳0</div>
+        <div class="stat-foot">Your total saved amount</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">📅 This month</div>
+        <div class="stat-value" id="monthTotal">৳0</div>
+        <div class="stat-foot" id="monthLabel">Saved this month</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">🧾 Deposits</div>
+        <div class="stat-value" id="depositCount">0</div>
+        <div class="stat-foot">Number of savings entries</div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <div class="card">
+        <h2 id="formTitle">＋ Add savings</h2>
+        <form id="entryForm">
+          <input type="hidden" id="editId" />
+          <label for="amount">Amount (৳)</label>
+          <input id="amount" type="number" min="0.01" step="0.01" placeholder="e.g. 100" required />
+          <label for="date">Date</label>
+          <input id="date" type="date" required />
+          <label for="description">Note (optional)</label>
+          <textarea id="description" maxlength="160" placeholder="e.g. Daily savings, pocket money..."></textarea>
+          <button class="btn primary" id="submitBtn" type="submit">Save entry</button>
+          <button class="btn secondary" id="cancelEdit" type="button" style="display:none;width:100%;margin-top:8px">Cancel edit</button>
+        </form>
+
+        <div style="height:1px;background:#26364e;margin:23px 0"></div>
+        <h2>🎯 Savings goal</h2>
+        <div class="stat-value" style="font-size:25px" id="goalAmount">৳10,000</div>
+        <div class="goal-row"><span id="goalPercent">0% completed</span><span id="remaining">৳10,000 left</span></div>
+        <div class="bar"><div id="goalBar"></div></div>
+        <label for="goalInput">Change your target (৳)</label>
+        <div class="goal-edit">
+          <input id="goalInput" type="number" min="1" step="1" value="10000" />
+          <button class="btn secondary" id="saveGoal" type="button">Update</button>
+        </div>
+        <p class="note">Your records are stored in this browser on this device using local storage. Clearing browser data may erase them. Export a backup regularly.</p>
+      </div>
+
+      <div class="card">
+        <div class="history-head">
+          <h2>📒 Savings history</h2>
+          <div class="tools">
+            <button class="btn secondary" id="exportBtn" type="button">Export CSV</button>
+            <button class="btn secondary" id="backupBtn" type="button">Backup JSON</button>
+          </div>
+        </div>
+        <div class="filters">
+          <input id="search" type="search" placeholder="Search notes..." aria-label="Search notes" />
+          <input id="monthFilter" type="month" aria-label="Filter by month" />
+        </div>
+        <div id="history"></div>
+      </div>
+    </section>
+    <footer>My Savings · Personal savings tracker</footer>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "mySavings.entries.v1";
+    const GOAL_KEY = "mySavings.goal.v1";
+    let entries = loadEntries();
+    let goal = Number(localStorage.getItem(GOAL_KEY)) || 10000;
+
+    const $ = (id) => document.getElementById(id);
+    const today = new Date();
+    const localDate = (d) => {
+      const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,"0"), day = String(d.getDate()).padStart(2,"0");
+      return `${y}-${m}-${day}`;
+    };
+    $("date").value = localDate(today);
+    $("goalInput").value = goal;
+
+    function loadEntries() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed.filter(x => x && Number.isFinite(Number(x.amount)) && x.date) : [];
+      } catch { return []; }
+    }
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      localStorage.setItem(GOAL_KEY, String(goal));
+    }
+    function money(n) {
+      return new Intl.NumberFormat("en-BD", { style:"currency", currency:"BDT", maximumFractionDigits:2 }).format(n);
+    }
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+    }
+    function render() {
+      const total = entries.reduce((sum,e) => sum + Number(e.amount), 0);
+      const month = localDate(today).slice(0,7);
+      const monthTotal = entries.filter(e => e.date.slice(0,7) === month).reduce((sum,e) => sum + Number(e.amount), 0);
+      $("total").textContent = money(total);
+      $("monthTotal").textContent = money(monthTotal);
+      $("monthLabel").textContent = today.toLocaleDateString("en", {month:"long",year:"numeric"});
+      $("depositCount").textContent = entries.length;
+      $("goalAmount").textContent = money(goal);
+      $("goalInput").value = goal;
+      const pct = Math.min(100, Math.round(total / goal * 100));
+      $("goalPercent").textContent = `${pct}% completed`;
+      $("remaining").textContent = total >= goal ? "Goal reached 🎉" : `${money(goal-total)} left`;
+      $("goalBar").style.width = `${pct}%`;
+
+      const query = $("search").value.trim().toLowerCase();
+      const monthFilter = $("monthFilter").value;
+      const filtered = [...entries].filter(e =>
+        (!query || (e.note || "").toLowerCase().includes(query)) &&
+        (!monthFilter || e.date.startsWith(monthFilter))
+      ).sort((a,b) => b.date.localeCompare(a.date) || b.id-a.id);
+
+      if (!filtered.length) {
+        $("history").innerHTML = `<div class="empty"><div class="emoji">🪙</div><strong>No savings entries yet</strong><br>Record your first deposit using the form.</div>`;
+        return;
+      }
+      $("history").innerHTML = filtered.map(e => `
+        <div class="entry">
+          <div class="entry-icon">↙</div>
+          <div class="entry-main">
+            <div class="entry-title">${escapeHTML(e.note || "Savings deposit")}</div>
+            <div class="entry-date">${new Date(e.date+"T00:00:00").toLocaleDateString("en-BD",{day:"numeric",month:"short",year:"numeric"})}</div>
+          </div>
+          <div class="entry-right">
+            <div class="entry-amount">+${money(Number(e.amount))}</div>
+            <div class="actions">
+              <button class="tiny" data-edit="${e.id}">Edit</button>
+              <button class="tiny" data-delete="${e.id}">Delete</button>
+            </div>
+          </div>
+        </div>`).join("");
+    }
+
+    function resetForm() {
+      $("entryForm").reset();
+      $("date").value = localDate(today);
+      $("editId").value = "";
+      $("formTitle").textContent = "＋ Add savings";
+      $("submitBtn").textContent = "Save entry";
+      $("cancelEdit").style.display = "none";
+    }
+
+    $("entryForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const amount = Number($("amount").value);
+      const date = $("date").value;
+      if (!Number.isFinite(amount) || amount <= 0 || !date) return;
+      const editId = Number($("editId").value);
+      const entry = { id: editId || Date.now(), amount, date, note: $("description").value.trim() };
+      if (editId) entries = entries.map(e => e.id === editId ? entry : e);
+      else entries.push(entry);
+      save(); resetForm(); render();
+    });
+    $("cancelEdit").addEventListener("click", resetForm);
+    $("history").addEventListener("click", (event) => {
+      const editButton = event.target.closest("[data-edit]");
+      const deleteButton = event.target.closest("[data-delete]");
+      if (editButton) {
+        const entry = entries.find(e => e.id === Number(editButton.dataset.edit));
+        if (!entry) return;
+        $("amount").value = entry.amount;
+        $("date").value = entry.date;
+        $("description").value = entry.note || "";
+        $("editId").value = entry.id;
+        $("formTitle").textContent = "✎ Edit savings";
+        $("submitBtn").textContent = "Update entry";
+        $("cancelEdit").style.display = "block";
+        $("amount").focus();
+      }
+      if (deleteButton) {
+        const id = Number(deleteButton.dataset.delete);
+        if (confirm("Delete this savings entry?")) {
+          entries = entries.filter(e => e.id !== id);
+          save(); render();
+        }
+      }
+    });
+    $("saveGoal").addEventListener("click", () => {
+      const next = Number($("goalInput").value);
+      if (!Number.isFinite(next) || next <= 0) { alert("Enter a goal greater than zero."); return; }
+      goal = next; save(); render();
+    });
+    $("search").addEventListener("input", render);
+    $("monthFilter").addEventListener("change", render);
+
+    function download(filename, content, type) {
+      const blob = new Blob([content], {type});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+    $("backupBtn").addEventListener("click", () => {
+      download("my-savings-backup.json", JSON.stringify({goal,entries},null,2), "application/json");
+    });
+    $("exportBtn").addEventListener("click", () => {
+      const rows = [["Date","Amount (BDT)","Note"], ...entries.map(e => [e.date,e.amount,e.note || ""])];
+      const csv = rows.map(row => row.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+      download("my-savings-history.csv", "\uFEFF"+csv, "text/csv;charset=utf-8");
+    });
+
+    render();
+
+    // PWA installation and offline cache
+    let deferredInstallPrompt = null;
+    const installButton = document.getElementById("installBtn");
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      installButton.style.display = "inline-block";
+    });
+    installButton.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      installButton.style.display = "none";
+    });
+    window.addEventListener("appinstalled", () => {
+      installButton.style.display = "none";
+      deferredInstallPrompt = null;
+    });
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(console.error);
+      });
+    }
+
+  </script>
+</body>
+</html>
